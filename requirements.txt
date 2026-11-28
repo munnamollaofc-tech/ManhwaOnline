@@ -1,0 +1,10 @@
+flask
+gunicorn
+requests
+beautifulsoup4
+pillow
+cloudscraper
+opencv-python-headless
+numpy
+edge-tts
+google-genai
