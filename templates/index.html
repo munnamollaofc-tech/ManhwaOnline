@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WTN Suite 4.1.2 - Unlocked Pro Studio</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+body { background: #1e1e1e; color: #e5e5e5; display: flex; flex-direction: column; height: 100vh; overflow: hidden; font-size: 13px; }
+
+/* Top Header Bar */
+.header-wrap { background: #252526; border-bottom: 1px solid #333; padding: 10px 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.left-nav { display: flex; flex-direction: column; gap: 8px; }
+.nav-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+.wtn-btn { background: #3a3d41; color: #ccc; border: 1px solid #484b4f; padding: 7px 14px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12px; transition: 0.15s; }
+.wtn-btn:hover { background: #484c52; color: #fff; }
+.wtn-btn.active, .wtn-btn.blue { background: #1f6feb; color: #fff; border-color: #388bfd; }
+.wtn-btn.blue:hover { background: #388bfd; }
+.wtn-btn.danger { background: #da3633; color: #fff; border-color: #f85149; }
+.wtn-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.right-account { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.acc-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.user-info { font-size: 11px; color: #aaa; }
+.license-badge { font-size: 12px; font-weight: bold; color: #f59e0b; }
+
+/* Action Sub-bar */
+.action-bar { background: #181818; padding: 8px 16px; border-bottom: 1px solid #2d2d2d; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.action-bar input { background: #252526; border: 1px solid #3c3c3c; color: #fff; padding: 6px 12px; border-radius: 4px; flex: 1; min-width: 240px; }
+#statusBanner { color: #38bdf8; font-weight: 600; font-size: 12px; margin-left: auto; }
+
+/* Main Content Views */
+.main-area { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.view-panel { display: none; flex: 1; overflow: auto; }
+.view-panel.active { display: flex; flex-direction: column; }
+
+/* Table View */
+.wtn-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.wtn-table th { background: #141414; color: #ddd; text-align: left; padding: 8px 12px; border-bottom: 1px solid #2e2e2e; font-size: 12px; position: sticky; top: 0; z-index: 5; }
+.wtn-table td { padding: 10px 12px; border-bottom: 1px solid #2a2a2a; vertical-align: top; }
+.wtn-table tr:hover { background: #242424; }
+.thumb-img { width: 110px; max-height: 150px; object-fit: cover; border-radius: 4px; border: 1px solid #444; cursor: pointer; }
+.char-input { width: 100%; background: #141414; border: 1px solid #383838; color: #60a5fa; padding: 6px; border-radius: 4px; font-size: 12px; }
+.script-box { width: 100%; min-height: 68px; background: #141414; border: 1px solid #383838; color: #e5e5e5; padding: 8px; border-radius: 4px; font-size: 12.5px; resize: vertical; line-height: 1.4; }
+.status-badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-bottom: 6px; }
+.st-ready { background: #065f46; color: #34d399; }
+.st-wait { background: #374151; color: #9ca3af; }
+.st-work { background: #92400e; color: #fbbf24; }
+
+/* Interactive Cropper View */
+.cropper-split { display: flex; flex: 1; overflow: hidden; }
+.canvas-scroll { flex: 1; overflow: auto; background: #0d0d0d; text-align: center; padding: 20px; }
+.canvas-wrapper { position: relative; display: inline-block; user-select: none; cursor: crosshair; }
+#combinedImage { display: block; width: 800px; height: auto; -webkit-user-drag: none; }
+#selectionBox { position: absolute; border: 2px dashed #00ffcc; background: rgba(0,255,204,0.2); display: none; pointer-events: none; z-index: 10; }
+.saved-marker { position: absolute; border: 2px solid #1f6feb; background: rgba(31,111,235,0.18); pointer-events: none; z-index: 5; }
+.saved-marker span { background: #1f6feb; color: #fff; font-weight: bold; font-size: 11px; padding: 2px 6px; position: absolute; top: 0; left: 0; }
+
+/* Modals */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: center; z-index: 100; }
+.modal-window { background: #202124; border: 1px solid #3c4043; border-radius: 6px; width: 580px; max-width: 95%; box-shadow: 0 20px 50px rgba(0,0,0,0.9); overflow: hidden; }
+.modal-titlebar { background: #18181b; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; font-size: 12px; }
+.modal-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; max-height: 82vh; overflow-y: auto; }
+.field-label { font-size: 11.5px; font-weight: bold; color: #ccc; margin-bottom: 3px; display: block; }
+.field-input { width: 100%; background: #2b2d31; border: 1px solid #444; color: #fff; padding: 8px 10px; border-radius: 4px; font-size: 12.5px; }
+.modal-footer { padding: 12px 16px; background: #18181b; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #333; }
+</style>
+</head>
+<body>
+
+<div class="header-wrap">
+    <div class="left-nav">
+        <div class="nav-row">
+            <button class="wtn-btn" id="stepCastBtn" onclick="openCastModal()">1. Build/Load Character Cast</button>
+            <button class="wtn-btn blue" id="stepCropBtn" onclick="switchTab('table')">2. Load Chapter & Review Panels (<span id="panelCountTop">0</span>)</button>
+            <button class="wtn-btn" id="stepNarrateBtn" onclick="startLiveNarration()">3. Analyze & Narrate</button>
+            <button class="wtn-btn danger" id="stopNarrateBtn" onclick="stopNarration()" style="display:none;">⏹ Stop</button>
+            <button class="wtn-btn" onclick="exportData('panels')">Export Panels</button>
+            <button class="wtn-btn" onclick="exportData('narration')">Export Narration</button>
+        </div>
+        <div class="nav-row">
+            <button class="wtn-btn blue" id="tabTableBtn" onclick="switchTab('table')">WT-Download & Table</button>
+            <button class="wtn-btn" id="tabCropperBtn" onclick="switchTab('cropper')">Webtoon / Manga Cropper (Visual)</button>
+            <select id="voiceDropdown" class="wtn-btn" style="background:#1f6feb;color:#fff;">
+                <option value="en-US-ChristopherNeural">Edge-TTS: Christopher (Male)</option>
+                <option value="en-US-GuyNeural">Edge-TTS: Guy (Male)</option>
+                <option value="en-US-AndrewNeural">Edge-TTS: Andrew (Male)</option>
+                <option value="en-US-AriaNeural">Edge-TTS: Aria (Female)</option>
+                <option value="hi-IN-MadhurNeural">Edge-TTS: Madhur (Hindi)</option>
+            </select>
+            <button class="wtn-btn" onclick="exportData('capcut')">CapCut Director (SRT + Pack)</button>
+        </div>
+    </div>
+
+    <div class="right-account">
+        <div class="acc-btns">
+            <button class="wtn-btn blue" onclick="openSettingsModal()">⚙️ Settings (API & Models)</button>
+            <button class="wtn-btn" onclick="exportData('all')">📦 Download All ZIP</button>
+        </div>
+        <div class="user-info">Studio Edition: Cloud Hosted</div>
+        <div class="license-badge">License: Pro Unlimited (Unlocked)</div>
+    </div>
+</div>
+
+<div class="action-bar">
+    <input type="text" id="chapterUrl" placeholder="Paste Webtoon / Manhwa Chapter URL here...">
+    <button class="wtn-btn blue" id="loadBtn" onclick="loadChapter()">🌐 Load Chapter</button>
+    <button class="wtn-btn" id="autoDetectBtn" onclick="autoDetectPanels()" disabled>⚡ Auto-Crop All Panels</button>
+    <button class="wtn-btn" onclick="clearAllCrops()">🗑️ Clear</button>
+    <span id="statusBanner">Ready. Click ⚙️ Settings to set your API Key.</span>
+</div>
+
+<div class="main-area">
+    <div class="view-panel active" id="viewTable">
+        <table class="wtn-table">
+            <thead>
+                <tr>
+                    <th style="width: 55px;">No</th>
+                    <th style="width: 150px;">Webtoon Page</th>
+                    <th style="width: 190px;">Characters</th>
+                    <th style="width: 140px;"><input type="checkbox" checked onchange="toggleAllExport(this.checked)"> Export as Cropped</th>
+                    <th>Narrative Script</th>
+                    <th style="width: 240px;">Status & Voiceover</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr>
+                    <td colspan="6" style="text-align:center; padding: 60px; color:#777;">
+                        কোনো প্যানেল লোড করা হয়নি। উপরে চ্যাপ্টার লিংক দিয়ে <b>Load Chapter</b> চাপুন এবং <b>⚡ Auto-Crop All Panels</b> এ ক্লিক করুন।
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="view-panel" id="viewCropper">
+        <div style="background:#141414;padding:8px 16px;display:flex;gap:10px;align-items:center;border-bottom:1px solid #2d2d2d;flex-wrap:wrap;">
+            <span>💡 <b>Visual Cropper:</b> ছবির ওপর মাউস টেনে বক্স বানিয়ে কিবোর্ডে <b>Spacebar</b> চাপলে টেবিলে নতুন প্যানেল যোগ হবে।</span>
+            <button class="wtn-btn" onclick="changeZoom(-15)">🔍 -</button>
+            <span id="zoomLabel">100%</span>
+            <button class="wtn-btn" onclick="changeZoom(15)">🔍 +</button>
+            <button class="wtn-btn" onclick="resetZoom()">Reset</button>
+            <button class="wtn-btn blue" id="addCropBtn" onclick="addCurrentCrop()" disabled>+ Add Selected Box (Space)</button>
+        </div>
+        <div class="cropper-split">
+            <div class="canvas-scroll" id="previewContainer">
+                <div class="canvas-wrapper" id="canvasWrapper" style="display:none;">
+                    <img id="combinedImage" src="" draggable="false">
+                    <div id="selectionBox"></div>
+                    <div id="markersContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+    <div class="modal-window">
+        <div class="modal-titlebar">
+            <span>🟦 Settings</span>
+            <button onclick="closeSettingsModal()" style="background:none;border:none;color:#aaa;cursor:pointer;font-size:15px;">✕</button>
+        </div>
+        <div class="modal-body">
+            <div>
+                <label class="field-label">Active AI Service (google or openai):</label>
+                <select id="set_service" class="field-input">
+                    <option value="google">google (Gemini API - Recommended)</option>
+                    <option value="openai">openai (OpenAI GPT API)</option>
+                </select>
+            </div>
+            <div>
+                <label class="field-label">Google AI API Key:</label>
+                <input type="password" id="set_google_key" class="field-input" placeholder="AIzaSy...">
+            </div>
+            <div>
+                <label class="field-label">OpenAI API Key:</label>
+                <input type="password" id="set_openai_key" class="field-input" placeholder="sk-proj-...">
+            </div>
+            <div>
+                <label class="field-label">Vision / Narrator Model:</label>
+                <input type="text" id="set_vision_model" class="field-input" value="gemini-2.5-flash" placeholder="gemini-2.5-flash or gpt-4o-mini">
+            </div>
+            <div>
+                <label class="field-label">YOLO / Panel Detection Mode:</label>
+                <input type="text" class="field-input" value="Manhua Style Smart Gutter Detector v4.1" readonly>
+            </div>
+            <div>
+                <label class="field-label">Custom Narrator Prompt (Priority):</label>
+                <textarea id="set_custom_prompt" class="field-input" style="min-height:90px;" placeholder="Write dramatic, fast-paced third-person recap narration in English..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="wtn-btn blue" onclick="saveSettings()">Save</button>
+            <button class="wtn-btn" onclick="closeSettingsModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="castModal">
+    <div class="modal-window">
+        <div class="modal-titlebar">
+            <span>🎭 1. Build / Load Character Cast</span>
+            <button onclick="closeCastModal()" style="background:none;border:none;color:#aaa;cursor:pointer;font-size:15px;">✕</button>
+        </div>
+        <div class="modal-body">
+            <label class="field-label">Enter Character Names & Descriptions (One per line):</label>
+            <textarea id="castTextarea" class="field-input" style="min-height:150px;" placeholder="Example:&#10;Jinwoo = Main Protagonist, black hair, uses daggers&#10;Cha Hae-In = S-Rank Hunter, blonde hair"></textarea>
+        </div>
+        <div class="modal-footer">
+            <button class="wtn-btn blue" onclick="closeCastModal()">Save Cast</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const wrapper = document.getElementById('canvasWrapper'), img = document.getElementById('combinedImage');
+const selectionBox = document.getElementById('selectionBox'), markersContainer = document.getElementById('markersContainer');
+const tableBody = document.getElementById('tableBody'), statusBanner = document.getElementById('statusBanner');
+const panelCountTop = document.getElementById('panelCountTop'), addCropBtn = document.getElementById('addCropBtn');
+
+let crops = [];
+let isDragging = false, startX = 0, startY = 0, currentCrop = null;
+let baseWidth = 800, zoomPercent = 100;
+let stopRequested = false;
+
+function loadSavedSettings() {
+    document.getElementById('set_service').value = localStorage.getItem('wtn_service') || 'google';
+    document.getElementById('set_google_key').value = localStorage.getItem('wtn_google_key') || localStorage.getItem('gemini_api_key') || '';
+    document.getElementById('set_openai_key').value = localStorage.getItem('wtn_openai_key') || '';
+    document.getElementById('set_vision_model').value = localStorage.getItem('wtn_vision_model') || 'gemini-2.5-flash';
+    document.getElementById('set_custom_prompt').value = localStorage.getItem('wtn_custom_prompt') || '';
+    document.getElementById('castTextarea').value = localStorage.getItem('wtn_cast') || '';
+}
+loadSavedSettings();
+
+function openSettingsModal() { document.getElementById('settingsModal').style.display = 'flex'; }
+function closeSettingsModal() { document.getElementById('settingsModal').style.display = 'none'; }
+function saveSettings() {
+    localStorage.setItem('wtn_service', document.getElementById('set_service').value);
+    localStorage.setItem('wtn_google_key', document.getElementById('set_google_key').value.trim());
+    localStorage.setItem('wtn_openai_key', document.getElementById('set_openai_key').value.trim());
+    localStorage.setItem('wtn_vision_model', document.getElementById('set_vision_model').value.trim());
+    localStorage.setItem('wtn_custom_prompt', document.getElementById('set_custom_prompt').value.trim());
+    closeSettingsModal();
+    statusBanner.innerText = "✅ Settings saved successfully!";
+}
+
+function openCastModal() { document.getElementById('castModal').style.display = 'flex'; }
+function closeCastModal() {
+    localStorage.setItem('wtn_cast', document.getElementById('castTextarea').value.trim());
+    document.getElementById('castModal').style.display = 'none';
+}
+
+function switchTab(tab) {
+    document.getElementById('viewTable').classList.toggle('active', tab === 'table');
+    document.getElementById('viewCropper').classList.toggle('active', tab === 'cropper');
+    document.getElementById('tabTableBtn').classList.toggle('blue', tab === 'table');
+    document.getElementById('tabCropperBtn').classList.toggle('blue', tab === 'cropper');
+    if (tab === 'cropper') renderMarkers();
+}
+
+async function loadChapter() {
+    const url = document.getElementById('chapterUrl').value.trim();
+    if (!url) return alert("অনুগ্রহ করে চ্যাপ্টারের লিংক দিন!");
+    document.getElementById('loadBtn').disabled = true;
+    statusBanner.innerText = "⏳ চ্যাপ্টারের HD প্যানেল ডাউনলোড হচ্ছে...";
+    clearAllCrops();
+    try {
+        const res = await fetch('/load_chapter', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url}) });
+        const data = await res.json();
+        if (!res.ok || data.error) { alert(data.error || "Failed"); statusBanner.innerText = "❌ Error loading chapter."; }
+        else {
+            img.src = data.image_url;
+            img.onload = async () => {
+                wrapper.style.display = "inline-block";
+                document.getElementById('autoDetectBtn').disabled = false;
+                statusBanner.innerText = `✅ ${data.total_panels_merged}টি প্যানেল লোড হয়েছে! অটো-ক্রপ হচ্ছে...`;
+                await autoDetectPanels();
+            };
+        }
+    } catch (e) { alert(e.message); } finally { document.getElementById('loadBtn').disabled = false; }
+}
+
+async function autoDetectPanels() {
+    document.getElementById('autoDetectBtn').disabled = true;
+    statusBanner.innerText = "⚡ প্যানেলগুলো অটো-ক্রপ করে টেবিলে সাজানো হচ্ছে...";
+    try {
+        const res = await fetch('/auto_detect_panels', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok || data.error) { alert(data.error || "Error"); }
+        else {
+            crops = data.crops.map(c => ({
+                ...c,
+                characters: "",
+                export_checked: true,
+                script: "",
+                audio_url: "",
+                status: "Pending"
+            }));
+            renderTable();
+            renderMarkers();
+            statusBanner.innerText = `✅ মোট ${crops.length}টি প্যানেল টেবিলে প্রস্তুত! এবার '3. Analyze & Narrate' বাটনে ক্লিক করুন।`;
+        }
+    } catch (e) { alert(e.message); } finally { document.getElementById('autoDetectBtn').disabled = false; }
+}
+
+function renderTable() {
+    panelCountTop.innerText = crops.length;
+    if (crops.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:60px;color:#777;">কোনো প্যানেল নেই। চ্যাপ্টার লোড করুন।</td></tr>`;
+        return;
+    }
+    tableBody.innerHTML = '';
+    crops.forEach((c, i) => {
+        const stClass = c.status === 'Ready' ? 'st-ready' : (c.status === 'Analyzing...' ? 'st-work' : 'st-wait');
+        const tr = document.createElement('tr');
+        tr.id = `row_${i}`;
+        tr.innerHTML = `
+            <td style="font-weight:bold;color:#888;">#${i + 1}</td>
+            <td>
+                ${c.thumb_url ? `<img src="${c.thumb_url}" class="thumb-img" onclick="switchTab('cropper')">` : `<div style="font-size:11px;color:#666;">${c.width}x${c.height}px</div>`}
+            </td>
+            <td>
+                <input type="text" class="char-input" placeholder="Characters..." value="${c.characters || ''}" onchange="crops[${i}].characters=this.value">
+            </td>
+            <td>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input type="checkbox" ${c.export_checked ? 'checked' : ''} onchange="crops[${i}].export_checked=this.checked">
+                    <span>Export Panel</span>
+                </label>
+                <button class="wtn-btn danger" style="margin-top:8px;padding:3px 8px;font-size:11px;" onclick="removeCrop(${i})">Delete</button>
+            </td>
+            <td>
+                <textarea class="script-box" placeholder="Narrative script will appear here live..." onchange="crops[${i}].script=this.value">${c.script || ''}</textarea>
+            </td>
+            <td>
+                <span class="status-badge ${stClass}">${c.status || 'Pending'}</span>
+                <div style="display:flex;flex-direction:column;gap:5px;">
+                    ${c.audio_url ? `<audio controls src="${c.audio_url}" style="width:100%;height:30px;"></audio>` : ''}
+                    <button class="wtn-btn" style="font-size:11px;padding:4px 8px;" onclick="regenSingleAudio(${i})">🔄 Regenerate Voice</button>
+                </div>
+            </td>
+        `;
+        tableBody.appendChild(tr);
+    });
+}
+
+async function startLiveNarration() {
+    if (crops.length === 0) return alert("আগে চ্যাপ্টার লোড করে প্যানেল ক্রপ করুন!");
+    const settings = {
+        service: document.getElementById('set_service').value,
+        google_key: document.getElementById('set_google_key').value.trim(),
+        openai_key: document.getElementById('set_openai_key').value.trim(),
+        vision_model: document.getElementById('set_vision_model').value.trim(),
+        custom_prompt: document.getElementById('set_custom_prompt').value.trim(),
+        voice: document.getElementById('voiceDropdown').value
+    };
+
+    stopRequested = false;
+    document.getElementById('stepNarrateBtn').disabled = true;
+    document.getElementById('stopNarrateBtn').style.display = 'inline-block';
+    switchTab('table');
+
+    const batchSize = 3;
+    const castInfo = document.getElementById('castTextarea').value.trim();
+
+    for (let i = 0; i < crops.length; i += batchSize) {
+        if (stopRequested) {
+            statusBanner.innerText = "⏹ ইউজার প্রসেস থামিয়ে দিয়েছেন।";
+            break;
+        }
+
+        const batch = [];
+        for (let j = i; j < Math.min(i + batchSize, crops.length); j++) {
+            crops[j].status = "Analyzing...";
+            batch.push({ index: j + 1, x: crops[j].x, y: crops[j].y, width: crops[j].width, height: crops[j].height });
+        }
+        renderTable();
+        statusBanner.innerText = `⏳ AI প্যানেল #${i + 1} থেকে #${Math.min(i + batchSize, crops.length)} (মোট ${crops.length}) এর স্ক্রিপ্ট ও ভয়েস বানাচ্ছে...`;
+
+        const activeRow = document.getElementById(`row_${i}`);
+        if (activeRow) activeRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        try {
+            const res = await fetch('/analyze_batch', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ batch, settings, cast_info: castInfo })
+            });
+            const data = await res.json();
+            if (!res.ok || data.error) {
+                alert("API Error: " + (data.error || "Failed"));
+                break;
+            }
+            data.results.forEach(r => {
+                const idx = r.index - 1;
+                if (crops[idx]) {
+                    crops[idx].characters = r.characters;
+                    crops[idx].script = r.script;
+                    crops[idx].audio_url = r.audio_url;
+                    crops[idx].status = "Ready";
+                }
+            });
+            renderTable();
+        } catch (err) {
+            alert("Network Error: " + err.message);
+            break;
+        }
+    }
+
+    document.getElementById('stepNarrateBtn').disabled = false;
+    document.getElementById('stopNarrateBtn').style.display = 'none';
+    if (!stopRequested) statusBanner.innerText = "🎉 সব প্যানেলের স্ক্রিপ্ট এবং ভয়েসওভার তৈরি সম্পন্ন হয়েছে!";
+}
+
+function stopNarration() { stopRequested = true; }
+
+async function regenSingleAudio(i) {
+    const text = crops[i].script;
+    const voice = document.getElementById('voiceDropdown').value;
+    if (!text) return alert("আগে এই প্যানেলের বক্সে কিছু স্ক্রিপ্ট লিখুন!");
+    crops[i].status = "Analyzing...";
+    renderTable();
+    try {
+        const res = await fetch('/regenerate_single_tts', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ index: i + 1, text, voice })
+        });
+        const data = await res.json();
+        if (data.success) {
+            crops[i].audio_url = data.audio_url;
+            crops[i].status = "Ready";
+            renderTable();
+        }
+    } catch (e) { alert(e.message); }
+}
+
+function updateZoomUI() {
+    img.style.width = Math.round((baseWidth * zoomPercent) / 100) + 'px';
+    document.getElementById('zoomLabel').innerText = zoomPercent + '%';
+    selectionBox.style.display = 'none';
+    renderMarkers();
+}
+function changeZoom(d) { zoomPercent = Math.max(25, Math.min(300, zoomPercent + d)); updateZoomUI(); }
+function resetZoom() { zoomPercent = 100; updateZoomUI(); }
+
+wrapper.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const r = img.getBoundingClientRect();
+    isDragging = true; startX = e.clientX - r.left; startY = e.clientY - r.top;
+    selectionBox.style.left = startX + 'px'; selectionBox.style.top = startY + 'px';
+    selectionBox.style.width = '0px'; selectionBox.style.height = '0px';
+    selectionBox.style.display = 'block'; currentCrop = null; addCropBtn.disabled = true;
+});
+
+window.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    const r = img.getBoundingClientRect();
+    let cx = Math.max(0, Math.min(e.clientX - r.left, img.clientWidth));
+    let cy = Math.max(0, Math.min(e.clientY - r.top, img.clientHeight));
+    const x = Math.min(startX, cx), y = Math.min(startY, cy);
+    const w = Math.abs(cx - startX), h = Math.abs(cy - startY);
+    selectionBox.style.left = x + 'px'; selectionBox.style.top = y + 'px';
+    selectionBox.style.width = w + 'px'; selectionBox.style.height = h + 'px';
+    if (w > 10 && h > 10) {
+        const sx = img.naturalWidth / img.clientWidth, sy = img.naturalHeight / img.clientHeight;
+        currentCrop = { x: Math.round(x * sx), y: Math.round(y * sy), width: Math.round(w * sx), height: Math.round(h * sy) };
+        addCropBtn.disabled = false;
+    }
+});
+
+window.addEventListener('mouseup', () => { isDragging = false; });
+
+async function addCurrentCrop() {
+    if (!currentCrop) return;
+    const newIdx = crops.length + 1;
+    const cObj = { ...currentCrop, characters: "", export_checked: true, script: "", audio_url: "", status: "Pending" };
+    crops.push(cObj);
+    currentCrop = null; selectionBox.style.display = 'none'; addCropBtn.disabled = true;
+    try {
+        const res = await fetch('/save_single_crop', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ index: newIdx, crop: cObj }) });
+        const data = await res.json();
+        if (data.success) crops[newIdx - 1].thumb_url = data.thumb_url;
+    } catch (e) {}
+    renderTable();
+    renderMarkers();
+}
+
+window.addEventListener('keydown', e => {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    if ((e.code === 'Space' || e.code === 'Enter') && currentCrop) { e.preventDefault(); addCurrentCrop(); }
+});
+
+function renderMarkers() {
+    markersContainer.innerHTML = '';
+    if (!img.naturalWidth) return;
+    const sx = img.clientWidth / img.naturalWidth, sy = img.clientHeight / img.naturalHeight;
+    crops.forEach((c, i) => {
+        markersContainer.innerHTML += `<div class="saved-marker" style="left:${c.x*sx}px;top:${c.y*sy}px;width:${c.width*sx}px;height:${c.height*sy}px;"><span>#${i+1}</span></div>`;
+    });
+}
+
+function toggleAllExport(checked) { crops.forEach(c => c.export_checked = checked); renderTable(); }
+function removeCrop(i) { crops.splice(i, 1); renderTable(); renderMarkers(); }
+function clearAllCrops() { crops = []; currentCrop = null; selectionBox.style.display = 'none'; renderTable(); renderMarkers(); }
+
+async function exportData(mode) {
+    if (crops.length === 0) return alert("এক্সপোর্ট করার মতো কোনো ডেটা নেই!");
+    statusBanner.innerText = `📦 ${mode.toUpperCase()} প্যাক তৈরি হচ্ছে...`;
+    try {
+        const res = await fetch('/export_pack', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ mode, crops })
+        });
+        const blob = await res.blob(), url = window.URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = `WTN_Suite_${mode.toUpperCase()}_${crops.length}_Panels.zip`; a.click(); window.URL.revokeObjectURL(url);
+        statusBanner.innerText = "✅ ডাউনলোড সম্পন্ন হয়েছে!";
+    } catch (e) { alert(e.message); }
+}
+</script>
+</body>
+</html>
