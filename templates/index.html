@@ -1,525 +1,871 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-<meta charset="UTF-8">
-<title>WTN Suite 4.1.2 - Unlocked Pro Studio</title>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-body { background: #1e1e1e; color: #e5e5e5; display: flex; flex-direction: column; height: 100vh; overflow: hidden; font-size: 13px; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manhwa Editor</title>
+  <style>
+    :root {
+      --bg-main: #0f1115;
+      --bg-panel: #171a21;
+      --bg-card: #1e222b;
+      --border: #2b313e;
+      --text-main: #e6e9ef;
+      --text-muted: #9aa3b2;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
 
-/* Top Header Bar */
-.header-wrap { background: #252526; border-bottom: 1px solid #333; padding: 10px 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.left-nav { display: flex; flex-direction: column; gap: 8px; }
-.nav-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
 
-.wtn-btn { background: #3a3d41; color: #ccc; border: 1px solid #484b4f; padding: 7px 14px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12px; transition: 0.15s; }
-.wtn-btn:hover { background: #484c52; color: #fff; }
-.wtn-btn.active, .wtn-btn.blue { background: #1f6feb; color: #fff; border-color: #388bfd; }
-.wtn-btn.blue:hover { background: #388bfd; }
-.wtn-btn.danger { background: #da3633; color: #fff; border-color: #f85149; }
-.wtn-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
 
-.right-account { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
-.acc-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-.user-info { font-size: 11px; color: #aaa; }
-.license-badge { font-size: 12px; font-weight: bold; color: #f59e0b; }
+    /* Top Toolbar */
+    .topbar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-/* Action Sub-bar */
-.action-bar { background: #181818; padding: 8px 16px; border-bottom: 1px solid #2d2d2d; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.action-bar input { background: #252526; border: 1px solid #3c3c3c; color: #fff; padding: 6px 12px; border-radius: 4px; flex: 1; min-width: 240px; }
-#statusBanner { color: #38bdf8; font-weight: 600; font-size: 12px; margin-left: auto; }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-/* Main Content Views */
-.main-area { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
-.view-panel { display: none; flex: 1; overflow: auto; }
-.view-panel.active { display: flex; flex-direction: column; }
+    .btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
 
-/* Table View */
-.wtn-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.wtn-table th { background: #141414; color: #ddd; text-align: left; padding: 8px 12px; border-bottom: 1px solid #2e2e2e; font-size: 12px; position: sticky; top: 0; z-index: 5; }
-.wtn-table td { padding: 10px 12px; border-bottom: 1px solid #2a2a2a; vertical-align: top; }
-.wtn-table tr:hover { background: #242424; }
-.thumb-img { width: 110px; max-height: 150px; object-fit: cover; border-radius: 4px; border: 1px solid #444; cursor: pointer; }
-.char-input { width: 100%; background: #141414; border: 1px solid #383838; color: #60a5fa; padding: 6px; border-radius: 4px; font-size: 12px; }
-.script-box { width: 100%; min-height: 68px; background: #141414; border: 1px solid #383838; color: #e5e5e5; padding: 8px; border-radius: 4px; font-size: 12.5px; resize: vertical; line-height: 1.4; }
-.status-badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-bottom: 6px; }
-.st-ready { background: #065f46; color: #34d399; }
-.st-wait { background: #374151; color: #9ca3af; }
-.st-work { background: #92400e; color: #fbbf24; }
+    .btn:hover:not(:disabled) {
+      background: #262b37;
+      border-color: #3d4659;
+    }
 
-/* Interactive Cropper View */
-.cropper-split { display: flex; flex: 1; overflow: hidden; }
-.canvas-scroll { flex: 1; overflow: auto; background: #0d0d0d; text-align: center; padding: 20px; }
-.canvas-wrapper { position: relative; display: inline-block; user-select: none; cursor: crosshair; }
-#combinedImage { display: block; width: 800px; height: auto; -webkit-user-drag: none; }
-#selectionBox { position: absolute; border: 2px dashed #00ffcc; background: rgba(0,255,204,0.2); display: none; pointer-events: none; z-index: 10; }
-.saved-marker { position: absolute; border: 2px solid #1f6feb; background: rgba(31,111,235,0.18); pointer-events: none; z-index: 5; }
-.saved-marker span { background: #1f6feb; color: #fff; font-weight: bold; font-size: 11px; padding: 2px 6px; position: absolute; top: 0; left: 0; }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
-/* Modals */
-.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: center; z-index: 100; }
-.modal-window { background: #202124; border: 1px solid #3c4043; border-radius: 6px; width: 580px; max-width: 95%; box-shadow: 0 20px 50px rgba(0,0,0,0.9); overflow: hidden; }
-.modal-titlebar { background: #18181b; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; font-size: 12px; }
-.modal-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; max-height: 82vh; overflow-y: auto; }
-.field-label { font-size: 11.5px; font-weight: bold; color: #ccc; margin-bottom: 3px; display: block; }
-.field-input { width: 100%; background: #2b2d31; border: 1px solid #444; color: #fff; padding: 8px 10px; border-radius: 4px; font-size: 12.5px; }
-.modal-footer { padding: 12px 16px; background: #18181b; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #333; }
-</style>
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-detect {
+      background: #0d9488;
+      border-color: #0d9488;
+      color: #fff;
+    }
+
+    .btn-detect:hover:not(:disabled) {
+      background: #0f766e;
+      border-color: #0f766e;
+    }
+
+    .zoom-readout {
+      min-width: 48px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-badge {
+      font-size: 13px;
+      color: var(--warning);
+      font-weight: 500;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    .canvas-pane {
+      flex: 1;
+      background: #090b0e;
+      overflow: auto;
+      position: relative;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .stage-wrapper {
+      position: relative;
+      display: inline-block;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .stage-wrapper img {
+      display: block;
+      max-width: none;
+      pointer-events: none;
+    }
+
+    .empty-state {
+      color: var(--text-muted);
+      text-align: center;
+      padding: 80px 24px;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* Crop Boxes */
+    .crop-box {
+      position: absolute;
+      border: 2px solid var(--success);
+      background: rgba(16, 185, 129, 0.16);
+      cursor: move;
+      z-index: 2;
+    }
+
+    .crop-box.selected {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.22);
+      z-index: 3;
+    }
+
+    .crop-tag {
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: var(--success);
+      color: #062118;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      line-height: 1.2;
+    }
+
+    .crop-box.selected .crop-tag {
+      background: #38bdf8;
+      color: #061826;
+    }
+
+    .crop-delete-mini {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      width: 18px;
+      height: 18px;
+      line-height: 18px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .resize-handle {
+      position: absolute;
+      right: -5px;
+      bottom: -5px;
+      width: 11px;
+      height: 11px;
+      background: #fff;
+      border: 2px solid var(--accent);
+      border-radius: 2px;
+      cursor: nwse-resize;
+    }
+
+    .drawing-preview {
+      position: absolute;
+      border: 2px dashed #38bdf8;
+      background: rgba(56, 189, 248, 0.18);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Right Sidebar */
+    .sidebar {
+      width: 320px;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    .guide-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .guide-box strong {
+      color: var(--text-main);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+      border-color: #b91c1c;
+    }
+
+    .list-header {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .crop-list {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .crop-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .crop-item.selected {
+      border-color: #38bdf8;
+      background: #222b3a;
+    }
+
+    .crop-item-meta {
+      color: var(--text-muted);
+      font-size: 11.5px;
+      margin-top: 2px;
+    }
+
+    .remove-item-btn {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .export-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
+  <div class="topbar">
+    <div class="toolbar-group">
+      <input type="file" id="panelInput" accept="image/*" multiple hidden />
+      <button class="btn btn-primary" id="selectPanelsBtn">📁 Select Panels (Multiple)</button>
 
-<div class="header-wrap">
-    <div class="left-nav">
-        <div class="nav-row">
-            <button class="wtn-btn" id="stepCastBtn" onclick="openCastModal()">1. Build/Load Character Cast</button>
-            <button class="wtn-btn blue" id="stepCropBtn" onclick="switchTab('table')">2. Load Chapter & Review Panels (<span id="panelCountTop">0</span>)</button>
-            <button class="wtn-btn" id="stepNarrateBtn" onclick="startLiveNarration()">3. Analyze & Narrate</button>
-            <button class="wtn-btn danger" id="stopNarrateBtn" onclick="stopNarration()" style="display:none;">⏹ Stop</button>
-            <button class="wtn-btn" onclick="exportData('panels')">Export Panels</button>
-            <button class="wtn-btn" onclick="exportData('narration')">Export Narration</button>
-        </div>
-        <div class="nav-row">
-            <button class="wtn-btn blue" id="tabTableBtn" onclick="switchTab('table')">WT-Download & Table</button>
-            <button class="wtn-btn" id="tabCropperBtn" onclick="switchTab('cropper')">Webtoon / Manga Cropper (Visual)</button>
-            <select id="voiceDropdown" class="wtn-btn" style="background:#1f6feb;color:#fff;">
-                <option value="en-US-ChristopherNeural">Edge-TTS: Christopher (Male)</option>
-                <option value="en-US-GuyNeural">Edge-TTS: Guy (Male)</option>
-                <option value="en-US-AndrewNeural">Edge-TTS: Andrew (Male)</option>
-                <option value="en-US-AriaNeural">Edge-TTS: Aria (Female)</option>
-                <option value="hi-IN-MadhurNeural">Edge-TTS: Madhur (Hindi)</option>
-            </select>
-            <button class="wtn-btn" onclick="exportData('capcut')">CapCut Director (SRT + Pack)</button>
-        </div>
+      <button class="btn" id="zoomOutBtn" title="Zoom Out">🔍-</button>
+      <span class="zoom-readout" id="zoomLabel">100%</span>
+      <button class="btn" id="zoomInBtn" title="Zoom In">🔍+</button>
+      <button class="btn" id="zoomResetBtn">Reset</button>
+
+      <button class="btn btn-detect" id="autoDetectBtn" disabled>✨ Auto-Detect Panels</button>
+      <button class="btn" id="undoBtn" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
+      <button class="btn" id="redoBtn" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
+
+      <span class="status-badge" id="statusText">প্যানেল সিলেক্ট করুন এবং কাজ শুরু করুন।</span>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-pane" id="canvasPane">
+      <div class="empty-state" id="emptyState">
+        এখনো কোনো প্যানেল লোড করা হয়নি।<br />
+        <strong>Select Panels (Multiple)</strong> বাটনে ক্লিক করে একাধিক ছবি সিলেক্ট করুন।
+      </div>
+
+      <div class="stage-wrapper" id="stageWrapper" style="display: none;">
+        <img id="stitchedImage" alt="Stitched Manhwa" />
+        <div id="boxesLayer"></div>
+        <div class="drawing-preview" id="drawPreview" style="display: none;"></div>
+      </div>
     </div>
 
-    <div class="right-account">
-        <div class="acc-btns">
-            <button class="wtn-btn blue" onclick="openSettingsModal()">⚙️ Settings (API & Models)</button>
-            <button class="wtn-btn" onclick="exportData('all')">📦 Download All ZIP</button>
-        </div>
-        <div class="user-info">Studio Edition: Cloud Hosted</div>
-        <div class="license-badge">License: Pro Unlimited (Unlocked)</div>
-    </div>
-</div>
+    <aside class="sidebar">
+      <div class="guide-box">
+        <strong>💡 সহজ ব্যবহারবিধি:</strong>
+        ১. <strong>Select Panels</strong> চাপুন এবং প্যানেলগুলো সিরিয়ালি সিলেক্ট করুন।<br />
+        ২. <strong>Auto-Detect Panels</strong> চাপলে ওপর-নিচের টেক্সটের মাঝখানের ইমেজ প্যানেলে বক্স বসবে, অথবা মাউস টেনে বক্স আঁকুন।<br />
+        ৩. <strong>↶ Undo / ↷ Redo</strong> দিয়ে আগের বা পরের ধাপে যান।<br />
+        ৪. শেষে <strong>Download All HD PNG (.ZIP)</strong> চাপুন।
+      </div>
 
-<div class="action-bar">
-    <input type="text" id="chapterUrl" placeholder="Paste Webtoon / Manhwa Chapter URL here...">
-    <button class="wtn-btn blue" id="loadBtn" onclick="loadChapter()">🌐 Load Chapter</button>
-    <button class="wtn-btn" id="autoDetectBtn" onclick="autoDetectPanels()" disabled>⚡ Auto-Crop All Panels</button>
-    <button class="wtn-btn" onclick="clearAllCrops()">🗑️ Clear</button>
-    <span id="statusBanner">Ready. Click ⚙️ Settings to set your API Key.</span>
-</div>
+      <div class="action-row">
+        <button class="btn" id="addManualCropBtn" disabled>+ Add Crop</button>
+        <button class="btn btn-danger" id="clearCropsBtn" disabled>Clear</button>
+      </div>
 
-<div class="main-area">
-    <div class="view-panel active" id="viewTable">
-        <table class="wtn-table">
-            <thead>
-                <tr>
-                    <th style="width: 55px;">No</th>
-                    <th style="width: 150px;">Webtoon Page</th>
-                    <th style="width: 190px;">Characters</th>
-                    <th style="width: 140px;"><input type="checkbox" checked onchange="toggleAllExport(this.checked)"> Export as Cropped</th>
-                    <th>Narrative Script</th>
-                    <th style="width: 240px;">Status & Voiceover</th>
-                </tr>
-            </thead>
-            <tbody id="tableBody">
-                <tr>
-                    <td colspan="6" style="text-align:center; padding: 60px; color:#777;">
-                        কোনো প্যানেল লোড করা হয়নি। উপরে চ্যাপ্টার লিংক দিয়ে <b>Load Chapter</b> চাপুন এবং <b>⚡ Auto-Crop All Panels</b> এ ক্লিক করুন।
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+      <div class="list-header" id="cropListHeader">Cropped List (0)</div>
+      <div class="crop-list" id="cropList"></div>
 
-    <div class="view-panel" id="viewCropper">
-        <div style="background:#141414;padding:8px 16px;display:flex;gap:10px;align-items:center;border-bottom:1px solid #2d2d2d;flex-wrap:wrap;">
-            <span>💡 <b>Visual Cropper:</b> ছবির ওপর মাউস টেনে বক্স বানিয়ে কিবোর্ডে <b>Spacebar</b> চাপলে টেবিলে নতুন প্যানেল যোগ হবে।</span>
-            <button class="wtn-btn" onclick="changeZoom(-15)">🔍 -</button>
-            <span id="zoomLabel">100%</span>
-            <button class="wtn-btn" onclick="changeZoom(15)">🔍 +</button>
-            <button class="wtn-btn" onclick="resetZoom()">Reset</button>
-            <button class="wtn-btn blue" id="addCropBtn" onclick="addCurrentCrop()" disabled>+ Add Selected Box (Space)</button>
-        </div>
-        <div class="cropper-split">
-            <div class="canvas-scroll" id="previewContainer">
-                <div class="canvas-wrapper" id="canvasWrapper" style="display:none;">
-                    <img id="combinedImage" src="" draggable="false">
-                    <div id="selectionBox"></div>
-                    <div id="markersContainer"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+      <button class="btn btn-primary export-btn" id="exportZipBtn" disabled>
+        Download All HD PNG (.ZIP)
+      </button>
+    </aside>
+  </div>
 
-<div class="modal-backdrop" id="settingsModal">
-    <div class="modal-window">
-        <div class="modal-titlebar">
-            <span>🟦 Settings</span>
-            <button onclick="closeSettingsModal()" style="background:none;border:none;color:#aaa;cursor:pointer;font-size:15px;">✕</button>
-        </div>
-        <div class="modal-body">
-            <div>
-                <label class="field-label">Active AI Service (google or openai):</label>
-                <select id="set_service" class="field-input">
-                    <option value="google">google (Gemini API - Recommended)</option>
-                    <option value="openai">openai (OpenAI GPT API)</option>
-                </select>
-            </div>
-            <div>
-                <label class="field-label">Google AI API Key:</label>
-                <input type="password" id="set_google_key" class="field-input" placeholder="AIzaSy...">
-            </div>
-            <div>
-                <label class="field-label">OpenAI API Key:</label>
-                <input type="password" id="set_openai_key" class="field-input" placeholder="sk-proj-...">
-            </div>
-            <div>
-                <label class="field-label">Vision / Narrator Model:</label>
-                <input type="text" id="set_vision_model" class="field-input" value="gemini-2.5-flash" placeholder="gemini-2.5-flash or gpt-4o-mini">
-            </div>
-            <div>
-                <label class="field-label">YOLO / Panel Detection Mode:</label>
-                <input type="text" class="field-input" value="Manhua Style Smart Gutter Detector v4.1" readonly>
-            </div>
-            <div>
-                <label class="field-label">Custom Narrator Prompt (Priority):</label>
-                <textarea id="set_custom_prompt" class="field-input" style="min-height:90px;" placeholder="Write dramatic, fast-paced third-person recap narration in English..."></textarea>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="wtn-btn blue" onclick="saveSettings()">Save</button>
-            <button class="wtn-btn" onclick="closeSettingsModal()">Cancel</button>
-        </div>
-    </div>
-</div>
-
-<div class="modal-backdrop" id="castModal">
-    <div class="modal-window">
-        <div class="modal-titlebar">
-            <span>🎭 1. Build / Load Character Cast</span>
-            <button onclick="closeCastModal()" style="background:none;border:none;color:#aaa;cursor:pointer;font-size:15px;">✕</button>
-        </div>
-        <div class="modal-body">
-            <label class="field-label">Enter Character Names & Descriptions (One per line):</label>
-            <textarea id="castTextarea" class="field-input" style="min-height:150px;" placeholder="Example:&#10;Jinwoo = Main Protagonist, black hair, uses daggers&#10;Cha Hae-In = S-Rank Hunter, blonde hair"></textarea>
-        </div>
-        <div class="modal-footer">
-            <button class="wtn-btn blue" onclick="closeCastModal()">Save Cast</button>
-        </div>
-    </div>
-</div>
-
-<script>
-const wrapper = document.getElementById('canvasWrapper'), img = document.getElementById('combinedImage');
-const selectionBox = document.getElementById('selectionBox'), markersContainer = document.getElementById('markersContainer');
-const tableBody = document.getElementById('tableBody'), statusBanner = document.getElementById('statusBanner');
-const panelCountTop = document.getElementById('panelCountTop'), addCropBtn = document.getElementById('addCropBtn');
-
-let crops = [];
-let isDragging = false, startX = 0, startY = 0, currentCrop = null;
-let baseWidth = 800, zoomPercent = 100;
-let stopRequested = false;
-
-function loadSavedSettings() {
-    document.getElementById('set_service').value = localStorage.getItem('wtn_service') || 'google';
-    document.getElementById('set_google_key').value = localStorage.getItem('wtn_google_key') || localStorage.getItem('gemini_api_key') || '';
-    document.getElementById('set_openai_key').value = localStorage.getItem('wtn_openai_key') || '';
-    document.getElementById('set_vision_model').value = localStorage.getItem('wtn_vision_model') || 'gemini-2.5-flash';
-    document.getElementById('set_custom_prompt').value = localStorage.getItem('wtn_custom_prompt') || '';
-    document.getElementById('castTextarea').value = localStorage.getItem('wtn_cast') || '';
-}
-loadSavedSettings();
-
-function openSettingsModal() { document.getElementById('settingsModal').style.display = 'flex'; }
-function closeSettingsModal() { document.getElementById('settingsModal').style.display = 'none'; }
-function saveSettings() {
-    localStorage.setItem('wtn_service', document.getElementById('set_service').value);
-    localStorage.setItem('wtn_google_key', document.getElementById('set_google_key').value.trim());
-    localStorage.setItem('wtn_openai_key', document.getElementById('set_openai_key').value.trim());
-    localStorage.setItem('wtn_vision_model', document.getElementById('set_vision_model').value.trim());
-    localStorage.setItem('wtn_custom_prompt', document.getElementById('set_custom_prompt').value.trim());
-    closeSettingsModal();
-    statusBanner.innerText = "✅ Settings saved successfully!";
-}
-
-function openCastModal() { document.getElementById('castModal').style.display = 'flex'; }
-function closeCastModal() {
-    localStorage.setItem('wtn_cast', document.getElementById('castTextarea').value.trim());
-    document.getElementById('castModal').style.display = 'none';
-}
-
-function switchTab(tab) {
-    document.getElementById('viewTable').classList.toggle('active', tab === 'table');
-    document.getElementById('viewCropper').classList.toggle('active', tab === 'cropper');
-    document.getElementById('tabTableBtn').classList.toggle('blue', tab === 'table');
-    document.getElementById('tabCropperBtn').classList.toggle('blue', tab === 'cropper');
-    if (tab === 'cropper') renderMarkers();
-}
-
-async function loadChapter() {
-    const url = document.getElementById('chapterUrl').value.trim();
-    if (!url) return alert("অনুগ্রহ করে চ্যাপ্টারের লিংক দিন!");
-    document.getElementById('loadBtn').disabled = true;
-    statusBanner.innerText = "⏳ চ্যাপ্টারের HD প্যানেল ডাউনলোড হচ্ছে...";
-    clearAllCrops();
-    try {
-        const res = await fetch('/load_chapter', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url}) });
-        const data = await res.json();
-        if (!res.ok || data.error) { alert(data.error || "Failed"); statusBanner.innerText = "❌ Error loading chapter."; }
-        else {
-            img.src = data.image_url;
-            img.onload = async () => {
-                wrapper.style.display = "inline-block";
-                document.getElementById('autoDetectBtn').disabled = false;
-                statusBanner.innerText = `✅ ${data.total_panels_merged}টি প্যানেল লোড হয়েছে! অটো-ক্রপ হচ্ছে...`;
-                await autoDetectPanels();
-            };
-        }
-    } catch (e) { alert(e.message); } finally { document.getElementById('loadBtn').disabled = false; }
-}
-
-async function autoDetectPanels() {
-    document.getElementById('autoDetectBtn').disabled = true;
-    statusBanner.innerText = "⚡ প্যানেলগুলো অটো-ক্রপ করে টেবিলে সাজানো হচ্ছে...";
-    try {
-        const res = await fetch('/auto_detect_panels', { method: 'POST' });
-        const data = await res.json();
-        if (!res.ok || data.error) { alert(data.error || "Error"); }
-        else {
-            crops = data.crops.map(c => ({
-                ...c,
-                characters: "",
-                export_checked: true,
-                script: "",
-                audio_url: "",
-                status: "Pending"
-            }));
-            renderTable();
-            renderMarkers();
-            statusBanner.innerText = `✅ মোট ${crops.length}টি প্যানেল টেবিলে প্রস্তুত! এবার '3. Analyze & Narrate' বাটনে ক্লিক করুন।`;
-        }
-    } catch (e) { alert(e.message); } finally { document.getElementById('autoDetectBtn').disabled = false; }
-}
-
-function renderTable() {
-    panelCountTop.innerText = crops.length;
-    if (crops.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:60px;color:#777;">কোনো প্যানেল নেই। চ্যাপ্টার লোড করুন।</td></tr>`;
-        return;
-    }
-    tableBody.innerHTML = '';
-    crops.forEach((c, i) => {
-        const stClass = c.status === 'Ready' ? 'st-ready' : (c.status === 'Analyzing...' ? 'st-work' : 'st-wait');
-        const tr = document.createElement('tr');
-        tr.id = `row_${i}`;
-        tr.innerHTML = `
-            <td style="font-weight:bold;color:#888;">#${i + 1}</td>
-            <td>
-                ${c.thumb_url ? `<img src="${c.thumb_url}" class="thumb-img" onclick="switchTab('cropper')">` : `<div style="font-size:11px;color:#666;">${c.width}x${c.height}px</div>`}
-            </td>
-            <td>
-                <input type="text" class="char-input" placeholder="Characters..." value="${c.characters || ''}" onchange="crops[${i}].characters=this.value">
-            </td>
-            <td>
-                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-                    <input type="checkbox" ${c.export_checked ? 'checked' : ''} onchange="crops[${i}].export_checked=this.checked">
-                    <span>Export Panel</span>
-                </label>
-                <button class="wtn-btn danger" style="margin-top:8px;padding:3px 8px;font-size:11px;" onclick="removeCrop(${i})">Delete</button>
-            </td>
-            <td>
-                <textarea class="script-box" placeholder="Narrative script will appear here live..." onchange="crops[${i}].script=this.value">${c.script || ''}</textarea>
-            </td>
-            <td>
-                <span class="status-badge ${stClass}">${c.status || 'Pending'}</span>
-                <div style="display:flex;flex-direction:column;gap:5px;">
-                    ${c.audio_url ? `<audio controls src="${c.audio_url}" style="width:100%;height:30px;"></audio>` : ''}
-                    <button class="wtn-btn" style="font-size:11px;padding:4px 8px;" onclick="regenSingleAudio(${i})">🔄 Regenerate Voice</button>
-                </div>
-            </td>
-        `;
-        tableBody.appendChild(tr);
-    });
-}
-
-async function startLiveNarration() {
-    if (crops.length === 0) return alert("আগে চ্যাপ্টার লোড করে প্যানেল ক্রপ করুন!");
-    const settings = {
-        service: document.getElementById('set_service').value,
-        google_key: document.getElementById('set_google_key').value.trim(),
-        openai_key: document.getElementById('set_openai_key').value.trim(),
-        vision_model: document.getElementById('set_vision_model').value.trim(),
-        custom_prompt: document.getElementById('set_custom_prompt').value.trim(),
-        voice: document.getElementById('voiceDropdown').value
+  <script>
+    const state = {
+      sessionId: null,
+      imgWidth: 0,
+      imgHeight: 0,
+      zoom: 1.0,
+      crops: [],
+      selectedId: null,
+      undoStack: [],
+      redoStack: [],
     };
 
-    stopRequested = false;
-    document.getElementById('stepNarrateBtn').disabled = true;
-    document.getElementById('stopNarrateBtn').style.display = 'inline-block';
-    switchTab('table');
+    // Interaction state
+    let dragMode = null; // 'draw' | 'move' | 'resize'
+    let activeBoxId = null;
+    let startImgX = 0;
+    let startImgY = 0;
+    let origRect = null;
 
-    const batchSize = 3;
-    const castInfo = document.getElementById('castTextarea').value.trim();
+    const panelInput = document.getElementById("panelInput");
+    const selectPanelsBtn = document.getElementById("selectPanelsBtn");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomResetBtn = document.getElementById("zoomResetBtn");
+    const zoomLabel = document.getElementById("zoomLabel");
+    const autoDetectBtn = document.getElementById("autoDetectBtn");
+    const undoBtn = document.getElementById("undoBtn");
+    const redoBtn = document.getElementById("redoBtn");
+    const statusText = document.getElementById("statusText");
 
-    for (let i = 0; i < crops.length; i += batchSize) {
-        if (stopRequested) {
-            statusBanner.innerText = "⏹ ইউজার প্রসেস থামিয়ে দিয়েছেন।";
-            break;
-        }
+    const emptyState = document.getElementById("emptyState");
+    const stageWrapper = document.getElementById("stageWrapper");
+    const stitchedImage = document.getElementById("stitchedImage");
+    const boxesLayer = document.getElementById("boxesLayer");
+    const drawPreview = document.getElementById("drawPreview");
 
-        const batch = [];
-        for (let j = i; j < Math.min(i + batchSize, crops.length); j++) {
-            crops[j].status = "Analyzing...";
-            batch.push({ index: j + 1, x: crops[j].x, y: crops[j].y, width: crops[j].width, height: crops[j].height });
-        }
-        renderTable();
-        statusBanner.innerText = `⏳ AI প্যানেল #${i + 1} থেকে #${Math.min(i + batchSize, crops.length)} (মোট ${crops.length}) এর স্ক্রিপ্ট ও ভয়েস বানাচ্ছে...`;
+    const addManualCropBtn = document.getElementById("addManualCropBtn");
+    const clearCropsBtn = document.getElementById("clearCropsBtn");
+    const cropListHeader = document.getElementById("cropListHeader");
+    const cropListEl = document.getElementById("cropList");
+    const exportZipBtn = document.getElementById("exportZipBtn");
 
-        const activeRow = document.getElementById(`row_${i}`);
-        if (activeRow) activeRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-        try {
-            const res = await fetch('/analyze_batch', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ batch, settings, cast_info: castInfo })
-            });
-            const data = await res.json();
-            if (!res.ok || data.error) {
-                alert("API Error: " + (data.error || "Failed"));
-                break;
-            }
-            data.results.forEach(r => {
-                const idx = r.index - 1;
-                if (crops[idx]) {
-                    crops[idx].characters = r.characters;
-                    crops[idx].script = r.script;
-                    crops[idx].audio_url = r.audio_url;
-                    crops[idx].status = "Ready";
-                }
-            });
-            renderTable();
-        } catch (err) {
-            alert("Network Error: " + err.message);
-            break;
-        }
+    function cloneCrops(list) {
+      return list.map((c) => ({ ...c }));
     }
 
-    document.getElementById('stepNarrateBtn').disabled = false;
-    document.getElementById('stopNarrateBtn').style.display = 'none';
-    if (!stopRequested) statusBanner.innerText = "🎉 সব প্যানেলের স্ক্রিপ্ট এবং ভয়েসওভার তৈরি সম্পন্ন হয়েছে!";
-}
+    function commitHistory(nextCrops, nextSelected = state.selectedId) {
+      state.undoStack.push({
+        crops: cloneCrops(state.crops),
+        selectedId: state.selectedId,
+      });
+      state.redoStack = [];
+      state.crops = cloneCrops(nextCrops);
+      state.selectedId = nextSelected;
+      renderAll();
+    }
 
-function stopNarration() { stopRequested = true; }
+    function undo() {
+      if (!state.undoStack.length) return;
+      const prev = state.undoStack.pop();
+      state.redoStack.push({
+        crops: cloneCrops(state.crops),
+        selectedId: state.selectedId,
+      });
+      state.crops = cloneCrops(prev.crops);
+      state.selectedId = prev.selectedId;
+      renderAll();
+    }
 
-async function regenSingleAudio(i) {
-    const text = crops[i].script;
-    const voice = document.getElementById('voiceDropdown').value;
-    if (!text) return alert("আগে এই প্যানেলের বক্সে কিছু স্ক্রিপ্ট লিখুন!");
-    crops[i].status = "Analyzing...";
-    renderTable();
-    try {
-        const res = await fetch('/regenerate_single_tts', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ index: i + 1, text, voice })
+    function redo() {
+      if (!state.redoStack.length) return;
+      const next = state.redoStack.pop();
+      state.undoStack.push({
+        crops: cloneCrops(state.crops),
+        selectedId: state.selectedId,
+      });
+      state.crops = cloneCrops(next.crops);
+      state.selectedId = next.selectedId;
+      renderAll();
+    }
+
+    function clampRect(rect) {
+      let x = Math.round(rect.x);
+      let y = Math.round(rect.y);
+      let w = Math.round(rect.w);
+      let h = Math.round(rect.h);
+
+      if (w < 20) w = 20;
+      if (h < 20) h = 20;
+      if (x < 0) x = 0;
+      if (y < 0) y = 0;
+      if (x + w > state.imgWidth) x = Math.max(0, state.imgWidth - w);
+      if (y + h > state.imgHeight) y = Math.max(0, state.imgHeight - h);
+      w = Math.min(w, state.imgWidth - x);
+      h = Math.min(h, state.imgHeight - y);
+
+      return { id: rect.id, x, y, w, h };
+    }
+
+    function clientToImageCoords(clientX, clientY) {
+      const rect = stitchedImage.getBoundingClientRect();
+      const ix = (clientX - rect.left) / state.zoom;
+      const iy = (clientY - rect.top) / state.zoom;
+      return {
+        x: Math.max(0, Math.min(state.imgWidth, ix)),
+        y: Math.max(0, Math.min(state.imgHeight, iy)),
+      };
+    }
+
+    function updateZoom(newZoom) {
+      state.zoom = Math.max(0.25, Math.min(3.0, Number(newZoom.toFixed(2))));
+      zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
+      if (state.sessionId) {
+        stitchedImage.style.width = `${Math.round(state.imgWidth * state.zoom)}px`;
+        stitchedImage.style.height = `${Math.round(state.imgHeight * state.zoom)}px`;
+        renderBoxes();
+      }
+    }
+
+    function renderBoxes() {
+      boxesLayer.innerHTML = "";
+      state.crops.forEach((box, idx) => {
+        const el = document.createElement("div");
+        el.className = "crop-box" + (box.id === state.selectedId ? " selected" : "");
+        el.style.left = `${box.x * state.zoom}px`;
+        el.style.top = `${box.y * state.zoom}px`;
+        el.style.width = `${box.w * state.zoom}px`;
+        el.style.height = `${box.h * state.zoom}px`;
+
+        const tag = document.createElement("span");
+        tag.className = "crop-tag";
+        tag.textContent = `#${idx + 1}`;
+        el.appendChild(tag);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "crop-delete-mini";
+        delBtn.textContent = "×";
+        delBtn.title = "Delete box";
+        delBtn.addEventListener("mousedown", (e) => {
+          e.stopPropagation();
+          const filtered = state.crops.filter((item) => item.id !== box.id);
+          const nextSel = state.selectedId === box.id ? null : state.selectedId;
+          commitHistory(filtered, nextSel);
         });
-        const data = await res.json();
-        if (data.success) {
-            crops[i].audio_url = data.audio_url;
-            crops[i].status = "Ready";
-            renderTable();
-        }
-    } catch (e) { alert(e.message); }
-}
+        el.appendChild(delBtn);
 
-function updateZoomUI() {
-    img.style.width = Math.round((baseWidth * zoomPercent) / 100) + 'px';
-    document.getElementById('zoomLabel').innerText = zoomPercent + '%';
-    selectionBox.style.display = 'none';
-    renderMarkers();
-}
-function changeZoom(d) { zoomPercent = Math.max(25, Math.min(300, zoomPercent + d)); updateZoomUI(); }
-function resetZoom() { zoomPercent = 100; updateZoomUI(); }
+        const handle = document.createElement("div");
+        handle.className = "resize-handle";
+        handle.addEventListener("mousedown", (e) => {
+          e.stopPropagation();
+          const pt = clientToImageCoords(e.clientX, e.clientY);
+          dragMode = "resize";
+          activeBoxId = box.id;
+          startImgX = pt.x;
+          startImgY = pt.y;
+          origRect = { ...box };
+          state.selectedId = box.id;
+          renderCropList();
+        });
+        el.appendChild(handle);
 
-wrapper.addEventListener('mousedown', e => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    const r = img.getBoundingClientRect();
-    isDragging = true; startX = e.clientX - r.left; startY = e.clientY - r.top;
-    selectionBox.style.left = startX + 'px'; selectionBox.style.top = startY + 'px';
-    selectionBox.style.width = '0px'; selectionBox.style.height = '0px';
-    selectionBox.style.display = 'block'; currentCrop = null; addCropBtn.disabled = true;
-});
+        el.addEventListener("mousedown", (e) => {
+          if (e.target === delBtn || e.target === handle) return;
+          e.stopPropagation();
+          const pt = clientToImageCoords(e.clientX, e.clientY);
+          dragMode = "move";
+          activeBoxId = box.id;
+          startImgX = pt.x;
+          startImgY = pt.y;
+          origRect = { ...box };
+          state.selectedId = box.id;
+          renderCropList();
+        });
 
-window.addEventListener('mousemove', e => {
-    if (!isDragging) return;
-    const r = img.getBoundingClientRect();
-    let cx = Math.max(0, Math.min(e.clientX - r.left, img.clientWidth));
-    let cy = Math.max(0, Math.min(e.clientY - r.top, img.clientHeight));
-    const x = Math.min(startX, cx), y = Math.min(startY, cy);
-    const w = Math.abs(cx - startX), h = Math.abs(cy - startY);
-    selectionBox.style.left = x + 'px'; selectionBox.style.top = y + 'px';
-    selectionBox.style.width = w + 'px'; selectionBox.style.height = h + 'px';
-    if (w > 10 && h > 10) {
-        const sx = img.naturalWidth / img.clientWidth, sy = img.naturalHeight / img.clientHeight;
-        currentCrop = { x: Math.round(x * sx), y: Math.round(y * sy), width: Math.round(w * sx), height: Math.round(h * sy) };
-        addCropBtn.disabled = false;
+        boxesLayer.appendChild(el);
+      });
     }
-});
 
-window.addEventListener('mouseup', () => { isDragging = false; });
+    function renderCropList() {
+      cropListHeader.textContent = `Cropped List (${state.crops.length})`;
+      cropListEl.innerHTML = "";
 
-async function addCurrentCrop() {
-    if (!currentCrop) return;
-    const newIdx = crops.length + 1;
-    const cObj = { ...currentCrop, characters: "", export_checked: true, script: "", audio_url: "", status: "Pending" };
-    crops.push(cObj);
-    currentCrop = null; selectionBox.style.display = 'none'; addCropBtn.disabled = true;
-    try {
-        const res = await fetch('/save_single_crop', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ index: newIdx, crop: cObj }) });
-        const data = await res.json();
-        if (data.success) crops[newIdx - 1].thumb_url = data.thumb_url;
-    } catch (e) {}
-    renderTable();
-    renderMarkers();
-}
+      state.crops.forEach((box, idx) => {
+        const item = document.createElement("div");
+        item.className = "crop-item" + (box.id === state.selectedId ? " selected" : "");
 
-window.addEventListener('keydown', e => {
-    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-    if ((e.code === 'Space' || e.code === 'Enter') && currentCrop) { e.preventDefault(); addCurrentCrop(); }
-});
+        const info = document.createElement("div");
+        const title = document.createElement("div");
+        title.textContent = `image_${idx + 1}.png`;
+        const meta = document.createElement("div");
+        meta.className = "crop-item-meta";
+        meta.textContent = `${box.w}×${box.h}px (y: ${box.y})`;
+        info.appendChild(title);
+        info.appendChild(meta);
 
-function renderMarkers() {
-    markersContainer.innerHTML = '';
-    if (!img.naturalWidth) return;
-    const sx = img.clientWidth / img.naturalWidth, sy = img.clientHeight / img.naturalHeight;
-    crops.forEach((c, i) => {
-        markersContainer.innerHTML += `<div class="saved-marker" style="left:${c.x*sx}px;top:${c.y*sy}px;width:${c.width*sx}px;height:${c.height*sy}px;"><span>#${i+1}</span></div>`;
+        const rmBtn = document.createElement("button");
+        rmBtn.className = "remove-item-btn";
+        rmBtn.textContent = "×";
+        rmBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const filtered = state.crops.filter((c) => c.id !== box.id);
+          const nextSel = state.selectedId === box.id ? null : state.selectedId;
+          commitHistory(filtered, nextSel);
+        });
+
+        item.addEventListener("click", () => {
+          state.selectedId = box.id;
+          renderBoxes();
+          renderCropList();
+        });
+
+        item.appendChild(info);
+        item.appendChild(rmBtn);
+        cropListEl.appendChild(item);
+      });
+    }
+
+    function updateButtons() {
+      const hasSession = Boolean(state.sessionId);
+      autoDetectBtn.disabled = !hasSession;
+      addManualCropBtn.disabled = !hasSession;
+      clearCropsBtn.disabled = !hasSession || state.crops.length === 0;
+      exportZipBtn.disabled = !hasSession || state.crops.length === 0;
+      undoBtn.disabled = state.undoStack.length === 0;
+      redoBtn.disabled = state.redoStack.length === 0;
+    }
+
+    function renderAll() {
+      renderBoxes();
+      renderCropList();
+      updateButtons();
+    }
+
+    // Draw new crop box on image stage
+    stageWrapper.addEventListener("mousedown", (e) => {
+      if (!state.sessionId || e.button !== 0) return;
+      if (e.target.closest(".crop-box")) return;
+
+      const pt = clientToImageCoords(e.clientX, e.clientY);
+      dragMode = "draw";
+      startImgX = pt.x;
+      startImgY = pt.y;
+
+      drawPreview.style.display = "block";
+      drawPreview.style.left = `${pt.x * state.zoom}px`;
+      drawPreview.style.top = `${pt.y * state.zoom}px`;
+      drawPreview.style.width = "0px";
+      drawPreview.style.height = "0px";
     });
-}
 
-function toggleAllExport(checked) { crops.forEach(c => c.export_checked = checked); renderTable(); }
-function removeCrop(i) { crops.splice(i, 1); renderTable(); renderMarkers(); }
-function clearAllCrops() { crops = []; currentCrop = null; selectionBox.style.display = 'none'; renderTable(); renderMarkers(); }
+    window.addEventListener("mousemove", (e) => {
+      if (!dragMode || !state.sessionId) return;
+      const pt = clientToImageCoords(e.clientX, e.clientY);
 
-async function exportData(mode) {
-    if (crops.length === 0) return alert("এক্সপোর্ট করার মতো কোনো ডেটা নেই!");
-    statusBanner.innerText = `📦 ${mode.toUpperCase()} প্যাক তৈরি হচ্ছে...`;
-    try {
-        const res = await fetch('/export_pack', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ mode, crops })
+      if (dragMode === "draw") {
+        const x1 = Math.min(startImgX, pt.x);
+        const y1 = Math.min(startImgY, pt.y);
+        const w = Math.abs(pt.x - startImgX);
+        const h = Math.abs(pt.y - startImgY);
+
+        drawPreview.style.left = `${x1 * state.zoom}px`;
+        drawPreview.style.top = `${y1 * state.zoom}px`;
+        drawPreview.style.width = `${w * state.zoom}px`;
+        drawPreview.style.height = `${h * state.zoom}px`;
+      } else if (dragMode === "move" && origRect) {
+        const dx = pt.x - startImgX;
+        const dy = pt.y - startImgY;
+        const moved = clampRect({
+          ...origRect,
+          x: origRect.x + dx,
+          y: origRect.y + dy,
         });
-        const blob = await res.blob(), url = window.URL.createObjectURL(blob), a = document.createElement('a');
-        a.href = url; a.download = `WTN_Suite_${mode.toUpperCase()}_${crops.length}_Panels.zip`; a.click(); window.URL.revokeObjectURL(url);
-        statusBanner.innerText = "✅ ডাউনলোড সম্পন্ন হয়েছে!";
-    } catch (e) { alert(e.message); }
-}
-</script>
+        state.crops = state.crops.map((c) => (c.id === activeBoxId ? moved : c));
+        renderBoxes();
+      } else if (dragMode === "resize" && origRect) {
+        const dx = pt.x - startImgX;
+        const dy = pt.y - startImgY;
+        const resized = clampRect({
+          ...origRect,
+          w: origRect.w + dx,
+          h: origRect.h + dy,
+        });
+        state.crops = state.crops.map((c) => (c.id === activeBoxId ? resized : c));
+        renderBoxes();
+      }
+    });
+
+    window.addEventListener("mouseup", (e) => {
+      if (!dragMode) return;
+      const pt = clientToImageCoords(e.clientX, e.clientY);
+
+      if (dragMode === "draw") {
+        drawPreview.style.display = "none";
+        const x1 = Math.min(startImgX, pt.x);
+        const y1 = Math.min(startImgY, pt.y);
+        const w = Math.abs(pt.x - startImgX);
+        const h = Math.abs(pt.y - startImgY);
+
+        if (w >= 25 && h >= 25) {
+          const newBox = clampRect({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            x: x1,
+            y: y1,
+            w,
+            h,
+          });
+          commitHistory([...state.crops, newBox], newBox.id);
+        }
+      } else if (dragMode === "move" || dragMode === "resize") {
+        const updatedBox = state.crops.find((c) => c.id === activeBoxId);
+        if (updatedBox && origRect) {
+          const changed =
+            updatedBox.x !== origRect.x ||
+            updatedBox.y !== origRect.y ||
+            updatedBox.w !== origRect.w ||
+            updatedBox.h !== origRect.h;
+          if (changed) {
+            // Record previous state cleanly in undo stack
+            const current = cloneCrops(state.crops);
+            state.crops = cloneCrops(origRect ? state.crops.map((c) => (c.id === activeBoxId ? origRect : c)) : current);
+            commitHistory(current, activeBoxId);
+          }
+        }
+      }
+
+      dragMode = null;
+      activeBoxId = null;
+      origRect = null;
+    });
+
+    // Select & stitch panels
+    selectPanelsBtn.addEventListener("click", () => panelInput.click());
+
+    panelInput.addEventListener("change", async () => {
+      const files = Array.from(panelInput.files || []);
+      if (!files.length) return;
+
+      statusText.textContent = `${files.length}টি প্যানেল জোড়া লাগানো হচ্ছে...`;
+      const formData = new FormData();
+      files.forEach((f) => formData.append("panels", f));
+
+      try {
+        const res = await fetch("/api/stitch", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Stitch failed");
+
+        state.sessionId = data.session_id;
+        state.imgWidth = data.width;
+        state.imgHeight = data.height;
+        state.crops = [];
+        state.selectedId = null;
+        state.undoStack = [];
+        state.redoStack = [];
+
+        emptyState.style.display = "none";
+        stageWrapper.style.display = "inline-block";
+        stitchedImage.src = `/api/session/${data.session_id}/image?t=${Date.now()}`;
+        stitchedImage.onload = () => {
+          updateZoom(state.zoom);
+          renderAll();
+          statusText.textContent = `${data.panel_count}টি প্যানেল (${data.width}×${data.height}px) লোড হয়েছে!`;
+        };
+      } catch (err) {
+        statusText.textContent = `এরর: ${err.message}`;
+      }
+      panelInput.value = "";
+    });
+
+    // Auto-Detect middle image panels between top/bottom text & gaps
+    autoDetectBtn.addEventListener("click", async () => {
+      if (!state.sessionId) return;
+      statusText.textContent = "টেক্সট ও গ্যাপ বিশ্লেষণ করে মাঝখানের প্যানেল ডিটেক্ট করা হচ্ছে...";
+      autoDetectBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/auto-detect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: state.sessionId }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Auto-detect failed");
+
+        const detected = (data.crops || []).map((r, i) =>
+          clampRect({
+            id: `auto_${Date.now()}_${i}`,
+            x: r.x,
+            y: r.y,
+            w: r.w,
+            h: r.h,
+          })
+        );
+
+        commitHistory(detected, detected.length ? detected[0].id : null);
+        statusText.textContent = `${detected.length}টি মাঝখানের ইমেজ প্যানেল অটো-ডিটেক্ট হয়েছে!`;
+      } catch (err) {
+        statusText.textContent = `Auto-Detect এরর: ${err.message}`;
+      } finally {
+        updateButtons();
+      }
+    });
+
+    addManualCropBtn.addEventListener("click", () => {
+      if (!state.sessionId) return;
+      const boxH = Math.min(600, Math.max(180, Math.round(state.imgHeight * 0.15)));
+      const boxW = Math.min(state.imgWidth, Math.max(200, Math.round(state.imgWidth * 0.85)));
+      const x = Math.round((state.imgWidth - boxW) / 2);
+      const y = Math.min(
+        Math.max(0, state.imgHeight - boxH),
+        Math.round(canvasPane.scrollTop / state.zoom) + 40
+      );
+
+      const box = clampRect({
+        id: `man_${Date.now()}`,
+        x,
+        y,
+        w: boxW,
+        h: boxH,
+      });
+      commitHistory([...state.crops, box], box.id);
+    });
+
+    clearCropsBtn.addEventListener("click", () => {
+      if (!state.crops.length) return;
+      commitHistory([], null);
+    });
+
+    zoomOutBtn.addEventListener("click", () => updateZoom(state.zoom - 0.15));
+    zoomInBtn.addEventListener("click", () => updateZoom(state.zoom + 0.15));
+    zoomResetBtn.addEventListener("click", () => updateZoom(1.0));
+    undoBtn.addEventListener("click", undo);
+    redoBtn.addEventListener("click", redo);
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if (
+        ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") ||
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "z")
+      ) {
+        e.preventDefault();
+        redo();
+      }
+    });
+
+    exportZipBtn.addEventListener("click", async () => {
+      if (!state.sessionId || !state.crops.length) return;
+      statusText.textContent = "High-Quality PNG ও ZIP তৈরি হচ্ছে...";
+      exportZipBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/export-zip", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: state.sessionId,
+            crops: state.crops,
+          }),
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || "Export failed");
+        }
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "manhwa_cropped_panels.zip";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        statusText.textContent = "ZIP সফলভাবে ডাউনলোড হয়েছে!";
+      } catch (err) {
+        statusText.textContent = `Export এরর: ${err.message}`;
+      } finally {
+        updateButtons();
+      }
+    });
+  </script>
 </body>
 </html>
